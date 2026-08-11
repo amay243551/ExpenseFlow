@@ -14,7 +14,8 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Expense Not Found
+    // ==================== EXPENSE NOT FOUND ====================
+
     @ExceptionHandler(ExpenseNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleExpenseNotFoundException(
             ExpenseNotFoundException ex) {
@@ -29,7 +30,26 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
-    // Validation Errors
+
+    // ==================== BUDGET ALREADY EXISTS ====================
+
+    @ExceptionHandler(BudgetAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleBudgetAlreadyExistsException(
+            BudgetAlreadyExistsException ex) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                null
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
+
+
+    // ==================== VALIDATION ERRORS ====================
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException ex) {
@@ -37,7 +57,10 @@ public class GlobalExceptionHandler {
         Map<String, String> validationErrors = new HashMap<>();
 
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            validationErrors.put(error.getField(), error.getDefaultMessage());
+            validationErrors.put(
+                    error.getField(),
+                    error.getDefaultMessage()
+            );
         }
 
         ErrorResponse response = new ErrorResponse(
